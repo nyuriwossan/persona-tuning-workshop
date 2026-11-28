@@ -290,7 +290,13 @@ input.switch:disabled{opacity:.45}
 .rr-out{font-size:12.5px;min-height:34px}
 .rr-out input{width:18px;height:18px}
 #help{z-index:70}
-.sheet.help{max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.sheet.help{max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch;padding-top:0}
+/* iPhone Safari：表示領域の高さ（dvh）で収め、見出しと「閉じる」を常に上に固定する */
+.modal .sheet{max-height:88vh;max-height:calc(100dvh - 16px - env(safe-area-inset-top));overflow:auto;overscroll-behavior:contain}
+.help-head{position:sticky;top:0;z-index:2;background:var(--card);padding:16px 0 10px;margin:0 0 6px;border-bottom:1px solid var(--line)}
+.help-head .btn{min-height:44px;min-width:72px}
+.help-foot{display:flex;justify-content:center;padding:14px 0 4px}
+html.modal-open,html.modal-open body{overflow:hidden}
 .help h3{font:600 15px/1.5 var(--serif);margin:16px 0 6px;letter-spacing:.05em}
 .help ol,.help ul{padding-left:1.3em;margin:4px 0}
 .help li{margin-bottom:9px;font-size:14px;line-height:1.7}
@@ -304,7 +310,7 @@ nav#tabs button.on{color:var(--accent);font-weight:600}
 nav#tabs button.on::before{content:"";position:absolute;top:0;left:30%;right:30%;height:2px;border-radius:0 0 2px 2px;background:var(--brass)}
 #toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:90vw;text-align:center}
 #toast.show{opacity:.95}
-.modal{position:fixed;inset:0;z-index:60;background:rgba(10,12,16,.5);display:flex;align-items:flex-end;justify-content:center}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(10,12,16,.5);display:flex;align-items:flex-end;justify-content:center;padding-top:env(safe-area-inset-top)}
 .modal[hidden]{display:none}
 .sheet{background:var(--card);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
 .sheet p{margin:4px 0 12px;font-size:14px;color:var(--sub)}
@@ -361,7 +367,7 @@ details.tr-block summary .ic,details.bg-item summary .ic{margin-top:3px;flex:non
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="help" class="modal" hidden>
   <div class="sheet help" role="dialog" aria-modal="true" aria-labelledby="help-title">
-    <div class="row between"><h2 id="help-title" style="margin:0">使い方</h2><button class="btn ghost sm" data-act="help-close">閉じる</button></div>
+    <div class="row between help-head"><h2 id="help-title" style="margin:0">使い方</h2><button class="btn ghost sm" data-act="help-close">閉じる</button></div>
     <p>AIチャットのキャラクター設定に貼る「人格の行動規則」を、スライダーで作るツールです。性格を形容詞ではなく、AIが演じやすい具体的な言動に変えて書き出します。</p>
     <h3>基本の流れ</h3>
     <ol>
@@ -410,6 +416,7 @@ details.tr-block summary .ic,details.bg-item summary .ic{margin-top:3px;flex:non
     </details>
     <h3>注意</h3>
     <p class="hint">創作支援のためのツールで、心理検査ではありません。試着の会話例は外部AIを使わず、テンプレートを組み合わせた簡易プレビューです。組み合わせによっては不自然な言い回しになることがあります。Markdownにプリセット名は載せず（出力画面で載せることもできます）、今の値から作った行動規則を出力します。</p>
+    <div class="help-foot"><button class="btn sm" data-act="help-close">閉じる</button></div>
   </div>
 </div>
 <div id="start" class="modal" hidden>
@@ -4730,7 +4737,7 @@ const ACTIONS = {
     copyText(buildOutput(X, UI.level).text);
   },
   help(){ openHelp(); },
-  'help-close'(){ $('#help').hidden = true; },
+  'help-close'(){ closeHelp(); },
   'data-copy'(){ copyText(JSON.stringify(D)); },
   'data-dl'(){ saveNow(); download(`${fileBase()}_persona.json`, JSON.stringify(D, null, 2), 'application/json'); },
   'data-import'(){
@@ -4761,7 +4768,10 @@ function setUseMany(ids, on, anchor){
   if(before != null && at(anchor)) window.scrollBy(0, at(anchor).getBoundingClientRect().top - before);
 }
 function resetPreChoice(){ UI.pre.choice = {}; UI.pre.locks = {}; UI.pre.rules = {}; }
-function openHelp(){ $('#help').hidden = false; $('#help .sheet').scrollTop = 0; }
+function openHelp(){ $('#help').hidden = false; document.documentElement.classList.add('modal-open'); $('#help .sheet').scrollTop = 0; }
+function closeHelp(){ $('#help').hidden = true; document.documentElement.classList.remove('modal-open'); }
+// 使い方の外側（暗い部分）をタップしても閉じる
+document.getElementById('help').addEventListener('click', e => { if(e.target.id === 'help') closeHelp(); });
 function importJSON(raw){
   try{
     const obj = JSON.parse(raw);
@@ -4857,7 +4867,7 @@ document.addEventListener('toggle', e => {
   else if(d.matches('details[data-open]')){ UI.open[d.dataset.open] = d.open; saveUI(); }
 }, true);
 document.addEventListener('keydown', e => {
-  if(e.key === 'Escape' && !$('#help').hidden){ $('#help').hidden = true; return; }
+  if(e.key === 'Escape' && !$('#help').hidden){ closeHelp(); return; }
   if(e.key === 'Enter' && e.target.id && e.target.id.startsWith('add-')){ e.preventDefault(); addCustom(e.target.id.slice(4)); }
 });
 window.addEventListener('pagehide', saveNow);
