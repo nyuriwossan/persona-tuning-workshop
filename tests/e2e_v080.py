@@ -474,6 +474,22 @@ with sync_playwright() as p:
         check(f"出力先：例外なし（{tag}）", not pm.errs, str(pm.errs))
     check("出力先：操作中に例外なし", not pz.errs, str(pz.errs))
 
+    # ---------- 11. 使い方（iPhoneで上が見切れて閉じられない不具合の再発防止） ----------
+    for (w, h, tag) in [(390, 664, "mobile"), (320, 480, "short")]:
+        ph = fresh(b, w, h); ph.evaluate("openHelp()")
+        sb = ph.locator("#help .sheet").bounding_box()
+        check(f"使い方：表示領域に収まる（{tag}）", sb["y"] >= 0 and sb["y"] + sb["height"] <= h + 1, str(sb))
+        ph.evaluate("document.querySelector('#help .sheet').scrollTop = 99999"); ph.wait_for_timeout(80)
+        cb = ph.locator(".help-head [data-act=help-close]").bounding_box()
+        check(f"使い方：最後までスクロールしても上の「閉じる」が見えて押せる（{tag}）", cb and 0 <= cb["y"] and cb["y"] + cb["height"] <= h and cb["height"] >= 44, str(cb))
+        check(f"使い方：開いている間は後ろのページをスクロールしない（{tag}）", ph.evaluate("document.documentElement.classList.contains('modal-open')"))
+        ph.locator(".help-head [data-act=help-close]").click()
+        check(f"使い方：閉じる（{tag}）", ph.evaluate("document.getElementById('help').hidden") and not ph.evaluate("document.documentElement.classList.contains('modal-open')"))
+        ph.evaluate("openHelp()"); ph.locator(".help-foot [data-act=help-close]").click()
+        check(f"使い方：末尾の「閉じる」でも閉じる（{tag}）", ph.evaluate("document.getElementById('help').hidden"))
+        ph.evaluate("openHelp()"); ph.mouse.click(w // 2, 4)
+        check(f"使い方：外側をタップで閉じる（{tag}）", ph.evaluate("document.getElementById('help').hidden") and not ph.errs, str(ph.errs))
+
     b.close()
 
 fails = [r for r in results if not r[1]]
