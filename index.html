@@ -348,7 +348,10 @@ details.tr-block summary .ic,details.bg-item summary .ic{margin-top:3px;flex:non
 .zone.seq{background:var(--seg);color:var(--sub)}
 .place li b{font-weight:600}
 .help .refs{margin:0 0 12px;padding-left:1.2em;font-size:13.5px;line-height:1.7}
-.help .refs a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.help .refs a,.help .refs-box a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.help .refs-box{margin:16px 0 4px}
+.help .refs-h{font-size:13.5px;font-weight:600;margin:10px 0 4px}
+.help .refs-d{display:block;font-size:12.5px;color:var(--sub)}
 </style>
 </head>
 <body>
@@ -387,13 +390,24 @@ details.tr-block summary .ic,details.bg-item summary .ic{margin-top:3px;flex:non
       <li>愛情スタイルは恋愛感情の設定を変えません。「恋愛感情は持たない」のままなら、親愛・友情の範囲の振る舞いとして出力します。ギャッププリセットも同じで、恋愛感情を生じさせたり発生条件を変えたりはしません。</li>
       <li>「固定」（段階で変えない）・「優先度」（応答での重要性）・「配置」（プロンプト内の位置）は別の設定です。</li>
     </ul>
-    <h3>参考資料</h3>
-    <p class="hint">本ツールの一部機能は、izumi氏の公開記事およびLLMに関する学習会で得られた知見、以下の研究論文を参考に、独自に設計・実装したものです。</p>
-    <ul class="refs">
-      <li><a href="https://note.com/izumi8gu/n/n9ed5f3703966" target="_blank" rel="noopener noreferrer">izumi氏の公開記事</a></li>
-      <li><a href="https://aclanthology.org/2024.tacl-1.9/" target="_blank" rel="noopener noreferrer">Liu et al. (2024), Lost in the Middle: How Language Models Use Long Contexts</a></li>
-    </ul>
-    <p class="hint">なお、各機能の効果は使用するAIモデルやサービスによって異なり、設定の遵守を保証するものではありません。</p>
+    <details class="plain refs-box" id="refs-box">
+      <summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>参考資料・謝辞</summary>
+      <h3>参考資料</h3>
+      <p class="hint">v0.8.0の機能拡張にあたり、以下の資料を参考にしました。</p>
+      <p class="refs-h"><a href="https://note.com/izumi8gu" target="_blank" rel="noopener noreferrer">izumi氏</a></p>
+      <ul class="refs">
+        <li><a href="https://note.com/izumi8gu/n/n9ed5f3703966" target="_blank" rel="noopener noreferrer">note公開記事</a><span class="refs-d">プロンプト内の情報配置、重要度に応じた構造設計</span></li>
+        <li>学習会資料『AIチャットプラットフォーム「ZETA」クリエイターのための実践LLM講座 〜モデル制御・文脈設計・AI倫理の完全体系化〜』<span class="refs-d">人格形成の背景、恋愛感情の自覚トリガー、状態遷移、プロンプト配置、設定集への情報分離</span></li>
+      </ul>
+      <p class="refs-h">研究論文</p>
+      <ul class="refs">
+        <li><a href="https://aclanthology.org/2024.tacl-1.9/" target="_blank" rel="noopener noreferrer">Liu et al. (2024), Lost in the Middle: How Language Models Use Long Contexts</a><span class="refs-d">長文コンテキストにおける情報の配置と参照精度</span></li>
+      </ul>
+      <p class="hint">これらの知見を参考に、人格調律工房向けの機能として独自に設計・実装しています。</p>
+      <p class="hint">なお、各機能の効果は使用するAIモデルやサービスによって異なり、設定の遵守を保証するものではありません。</p>
+      <h3>謝辞</h3>
+      <p class="hint">有益な知見を共有してくださった<a href="https://note.com/izumi8gu" target="_blank" rel="noopener noreferrer">izumi氏</a>に、心より感謝申し上げます。</p>
+    </details>
     <h3>注意</h3>
     <p class="hint">創作支援のためのツールで、心理検査ではありません。試着の会話例は外部AIを使わず、テンプレートを組み合わせた簡易プレビューです。組み合わせによっては不自然な言い回しになることがあります。Markdownにプリセット名は載せず（出力画面で載せることもできます）、今の値から作った行動規則を出力します。</p>
   </div>
